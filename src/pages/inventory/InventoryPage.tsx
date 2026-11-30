@@ -1,6 +1,14 @@
+import { useAuth } from "../../features/auth/useAuth";
+
+import { AdminInventoryContent } from "./AdminInventoryContent";
+import { StaffInventoryContent } from "./StaffInventoryContent";
+
 export function InventoryPage() {
+  const { user } = useAuth();
+
   return (
     <div className="space-y-6">
+      {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-text-primary">
           Inventory / Stock
@@ -11,11 +19,11 @@ export function InventoryPage() {
         </p>
       </div>
 
-      <section className="rounded-xl border border-border bg-surface p-6">
-        <p className="text-sm text-text-secondary">
-          Inventory information will appear here.
-        </p>
-      </section>
+      {user?.role === "STAFF" ? (
+        <StaffInventoryContent />
+      ) : (
+        <AdminInventoryContent />
+      )}
     </div>
   );
 }
