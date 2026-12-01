@@ -9,10 +9,5 @@ export interface DailyReportResponse {
 }
 
 export async function getDailyReport(): Promise<DailyReportResponse> {
-  return apiClient<DailyReportResponse>("/user/reports/daily"); //although this is both user and admin api
+  return apiClient<DailyReportResponse>("/user/reports/daily"); 
 }
-
-
-
-// here since the role endpoint from the backend /user ,
-// i am going to make a transform that will take /user and turn it into /admin like this const /admin = /user: /admin

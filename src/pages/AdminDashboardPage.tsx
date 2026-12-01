@@ -1,4 +1,97 @@
+import { useEffect, useState } from "react";
+import { getDailyReport } from "../features/report/api/getDailyReport";
+import type { DailyReportResponse } from "../features/report/api/getDailyReport";
+import { useToast } from "../components/feedback/useToast";
+import { Users } from "lucide-react";
+import { getProducts } from "../features/products/api/getProducts";
+
 export function AdminDashboardPage() {
+  const { notify } = useToast();
+
+  const [dailyReport, setDailyReport] = useState<DailyReportResponse | null>(
+    null,
+  );
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [isProductsLoading, setIsProductsLoading] = useState(true);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchDailyReport() {
+      try {
+        setIsLoading(true);
+
+        const response = await getDailyReport();
+
+        if (!ignore) {
+          setDailyReport(response);
+        }
+      } catch (error) {
+        if (!ignore) {
+          notify({
+            type: "error",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to retrieve dashboard report.",
+          });
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    fetchDailyReport();
+
+    return () => {
+      ignore = true;
+    };
+  }, [notify]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchProductCount() {
+      try {
+        setIsProductsLoading(true);
+
+        const response = await getProducts({
+          page: 1,
+          limit: 1,
+        });
+
+        if (!ignore) {
+          setTotalProducts(response.pagination.totalItems);
+        }
+      } catch (error) {
+        if (!ignore) {
+          notify({
+            type: "error",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Failed to retrieve product count.",
+          });
+        }
+      } finally {
+        if (!ignore) {
+          setIsProductsLoading(false);
+        }
+      }
+    }
+
+    fetchProductCount();
+
+    return () => {
+      ignore = true;
+    };
+  }, [notify]);
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -14,13 +107,17 @@ export function AdminDashboardPage() {
 
       {/* Summary Cards */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Sales */}
+        {/* Items Sold Today */}
         <div className="rounded-xl border border-border bg-surface p-5">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-text-secondary">Total Sales</p>
+              <p className="text-sm text-text-secondary">Items Sold Today</p>
 
-              <p className="mt-2 text-2xl font-bold text-text-primary">₦0.00</p>
+              <p className="mt-2 text-2xl font-bold text-text-primary">
+                {isLoading
+                  ? "..."
+                  : (dailyReport?.itemsSold ?? 0).toLocaleString()}
+              </p>
             </div>
 
             <div className="rounded-lg bg-green-50 p-2 text-green-600">
@@ -29,17 +126,21 @@ export function AdminDashboardPage() {
           </div>
 
           <p className="mt-4 text-xs text-text-secondary">
-            No sales data available yet.
+            {isLoading
+              ? "Loading today's sales..."
+              : `${dailyReport?.itemsSold ?? 0} items sold today.`}
           </p>
         </div>
 
-        {/* Inventory */}
+        {/* Stock Items */}
         <div className="rounded-xl border border-border bg-surface p-5">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm text-text-secondary">Stock Items</p>
 
-              <p className="mt-2 text-2xl font-bold text-text-primary">0</p>
+              <p className="mt-2 text-2xl font-bold text-text-primary">
+                {isProductsLoading ? "..." : totalProducts.toLocaleString()}
+              </p>
             </div>
 
             <div className="rounded-lg bg-orange-50 p-2 text-orange-600">
@@ -48,17 +149,24 @@ export function AdminDashboardPage() {
           </div>
 
           <p className="mt-4 text-xs text-text-secondary">
-            Inventory information will appear here.
+            Total products registered in your inventory.
           </p>
         </div>
 
-        {/* Finance */}
+        {/* Finance / Revenue */}
         <div className="rounded-xl border border-border bg-surface p-5">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-text-secondary">Finance</p>
+              <p className="text-sm text-text-secondary">Today's Revenue</p>
 
-              <p className="mt-2 text-2xl font-bold text-text-primary">₦0.00</p>
+              <p className="mt-2 text-2xl font-bold text-text-primary">
+                {isLoading
+                  ? "..."
+                  : `₦${(dailyReport?.revenue ?? 0).toLocaleString("en-NG", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`}
+              </p>
             </div>
 
             <div className="rounded-lg bg-green-50 p-2 text-green-600">
@@ -67,7 +175,7 @@ export function AdminDashboardPage() {
           </div>
 
           <p className="mt-4 text-xs text-text-secondary">
-            Financial summary will appear here.
+            Total revenue generated from sales today.
           </p>
         </div>
 
@@ -75,97 +183,22 @@ export function AdminDashboardPage() {
         <div className="rounded-xl border border-border bg-surface p-5">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-text-secondary">Users</p>
+              <p className="text-sm text-text-secondary">User Management</p>
 
-              <p className="mt-2 text-2xl font-bold text-text-primary">0</p>
+              <p className="mt-2 text-lg font-semibold text-text-primary">
+                Coming Soon
+              </p>
             </div>
 
             <div className="rounded-lg bg-orange-50 p-2 text-orange-600">
-              Users
+              <Users size={20} />
             </div>
           </div>
 
           <p className="mt-4 text-xs text-text-secondary">
-            User information will appear here.
+            User statistics and team management insights will be available here
+            soon.
           </p>
-        </div>
-      </section>
-
-      {/* Main Sections */}
-      <section className="grid gap-6 xl:grid-cols-2">
-        {/* Sales Overview */}
-        <div className="rounded-xl border border-border bg-surface p-6">
-          <div>
-            <h2 className="text-lg font-semibold text-text-primary">
-              Sales Overview
-            </h2>
-
-            <p className="mt-1 text-sm text-text-secondary">
-              Sales performance will appear here.
-            </p>
-          </div>
-
-          <div className="flex h-72 items-center justify-center">
-            <p className="text-sm text-text-secondary">
-              Sales chart will appear here.
-            </p>
-          </div>
-        </div>
-
-        {/* Recent Activity */}
-        <div className="rounded-xl border border-border bg-surface p-6">
-          <div>
-            <h2 className="text-lg font-semibold text-text-primary">
-              Recent Activity
-            </h2>
-
-            <p className="mt-1 text-sm text-text-secondary">
-              Recent system activity will appear here.
-            </p>
-          </div>
-
-          <div className="flex h-72 items-center justify-center">
-            <p className="text-sm text-text-secondary">No recent activity.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Secondary Sections */}
-      <section className="grid gap-6 xl:grid-cols-2">
-        {/* Low Stock */}
-        <div className="rounded-xl border border-border bg-surface p-6">
-          <div>
-            <h2 className="text-lg font-semibold text-text-primary">
-              Low Stock
-            </h2>
-
-            <p className="mt-1 text-sm text-text-secondary">
-              Products that need attention.
-            </p>
-          </div>
-
-          <div className="flex h-48 items-center justify-center">
-            <p className="text-sm text-text-secondary">
-              No low-stock products.
-            </p>
-          </div>
-        </div>
-
-        {/* Recent Sales */}
-        <div className="rounded-xl border border-border bg-surface p-6">
-          <div>
-            <h2 className="text-lg font-semibold text-text-primary">
-              Recent Sales
-            </h2>
-
-            <p className="mt-1 text-sm text-text-secondary">
-              Your most recent sales will appear here.
-            </p>
-          </div>
-
-          <div className="flex h-48 items-center justify-center">
-            <p className="text-sm text-text-secondary">No recent sales.</p>
-          </div>
         </div>
       </section>
     </div>
