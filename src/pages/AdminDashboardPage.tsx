@@ -4,6 +4,7 @@ import type { DailyReportResponse } from "../features/report/api/getDailyReport"
 import { useToast } from "../components/feedback/useToast";
 import { Users } from "lucide-react";
 import { getProducts } from "../features/products/api/getProducts";
+import { BusinessDayStatus } from "../features/business-day/section/BusinessDayStatus";
 
 export function AdminDashboardPage() {
   const { notify } = useToast();
@@ -201,6 +202,8 @@ export function AdminDashboardPage() {
           </p>
         </div>
       </section>
+
+      <BusinessDayStatus />
     </div>
   );
 }
