@@ -20,4 +20,4 @@ export function SalesPage() {
       {user?.role === "STAFF" ? <StaffSalesContent /> : <AdminSalesContent />}
     </div>
   );
-}
+};

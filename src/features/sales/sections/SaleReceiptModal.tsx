@@ -20,7 +20,7 @@ export function SaleReceiptModal({ receipt, onClose }: SaleReceiptModalProps) {
 
   const business = {
     name: "IG GENESIS & SONS",
-    address: "Your Business Address",
+    address: "@ kanke kadwir, katmuna",
     phone: "09033379306",
   };
 

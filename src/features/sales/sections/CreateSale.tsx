@@ -14,7 +14,7 @@ import { SaleReceiptModal } from "./SaleReceiptModal";
 import { X } from "lucide-react";
 
 interface CreateSaleProps {
-  onSaleCreated: () => void;
+  onSaleCreated?: () => void;
 }
 
 export function CreateSale({ onSaleCreated }: CreateSaleProps) {
@@ -120,7 +120,7 @@ export function CreateSale({ onSaleCreated }: CreateSaleProps) {
       });
 
       setSelectedItems([]);
-      onSaleCreated();
+      onSaleCreated?.();
 
       notify({
         type: "success",
